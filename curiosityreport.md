@@ -11,13 +11,13 @@ This is related to DevOps because understanding server performance helps us make
 
 ## 2. Research
 
-I started by researching how the Node.js event loop works and the difference between blocking and non blocking code.
+I started by looking up how the Node.js event loop works and the difference between blocking and non blocking code.
 
 Node.js uses an event loop to coordinate asynchronous operations. It basically lets a server handle multiple requests without having to wait for every operation to finish.
 
 But when synchronous JavaScript takes a long time to execute, it blocks the event loop. While the event loop is blocked, other JavaScript callbacks can't run.
 
-I learned that `setTimeout()` is non-blocking because it schedules a callback to execute later instead of keeping the JavaScript thread busy. 
+I learned that `setTimeout()` is non blocking because it schedules a callback to execute later instead of keeping the JavaScript thread busy. 
 
 ### Research Sources
 
@@ -31,13 +31,13 @@ In today's day and age, Node.js applications use asynchronous operations to keep
 
 Us developers use promises, async/await, and non blocking APIs to handle operations like network requests and database communication.
 
-Node.js gives some tools for measuring event loop performance. One example is `monitorEventLoopDelay()`, which helps us figure out when the event loop is experiencing delays.
+Node.js gives some tools for measuring event loop performance. One example is `monitorEventLoopDelay()`, which helps us figure out when the event loop is having delays.
 
 These tools are important for DevOps because they help with testing application performance and seeing problems before they affect users.
 
-One of my favorite stories comes from my first software development job interview. I was asked, "What is your debugging process?" I gave some generic answer about stepping through the application and finding the issue. Afterward, my dad joked that I should have answered, "I just push to prd and wait for user reports to come in!"
+One of my favorite stories comes from my first software development job interview. I was asked, "What is your debugging process?" I gave some generic answer about stepping through the application and finding the bug. Afterward, my dad joked that I should have answered, "I just push to prd and wait for user reports to come in!"
 
-Unfortunately, that's not exactly what good DevOps engineers should do. By understanding how Node.js works, especially the event loop, we can find performance issues before pushing code to production. Instead of waiting for customers to complain, we can test and monitor applications to catch problems early.
+Unfortunately, that's not exactly what good DevOps engineers should do. By understanding how Node.js works, especially the event loop, we can find performance issues before pushing code to production. Instead of waiting for customers to complain, we can test and monitor applications to fix the problems early.
 
 
 ## 4. Experiment 1: Blocking vs. Non-Blocking Requests
@@ -55,11 +55,11 @@ I predicted that the blocking version would take longer because each request wou
 First I made a Node.js HTTP server with two endpoints:
 
 - `/blocking`: Uses a synchronous while loop that runs for approximately two seconds.
-- `/nonblocking`: Uses `setTimeout()` to wait for approximately two seconds without blocking the event loop.
+- `/nonblocking`: Uses `setTimeout()` to wait for about two seconds without blocking the event loop.
 
 ### Server Code
 
-Then I created a file named `server.js`.
+So I created a file called `server.js`.
 
 ```javascript
 const http = require('node:http');
@@ -89,7 +89,7 @@ server.listen(3000, () => {
 
 ### Test Code
 
-I created another file called `test.js` to send five requests to each endpoint.
+Then I created another file called `test.js` to send five requests to each endpoint.
 
 ```javascript
 async function testRequests(path) {
@@ -132,7 +132,7 @@ main().catch(console.error)
 | Non-blocking | 2.01 seconds |
 | Difference | 8.07 seconds |
 
-The non-blocking version completed the five requests approximately five times faster than the blocking version.
+The non blocking version completed the five requests about five times faster than the blocking version.
 
 ### What I Learned
 
@@ -142,19 +142,19 @@ The blocking version took around ten seconds because each request kept the JavaS
 
 The non blocking version finished in about two seconds because the timers could run concurrently without keeping the event loop busy during the waiting period.
 
-This helped me understand why blocking code can cause performance problems in Node.js applications. It also showed me that the way code handles waiting can make a big difference in server responsiveness.
+This helped me understand why blocking code can cause performance problems in Node.js applications. It also showed me that the way code handles waiting can make a big difference in server speed.
 
 ## 5. Experiment 2: How One Slow Request Affects Other Users
 
 ### Goal
 
-For my second experiment, I wanted to find out whether one slow request could delay another request that should normally respond immediately.
+For the second experiment, I wanted to find out if one slow request could delay another request that should normally respond immediately.
 
 ### Hypothesis
 
 I thought that a simple request would be delayed when another request was blocking the event loop.
 
-I was also thinking that the simple request would respond much faster when the slow request used non blocking code.
+I was also thinking that the simple request would respond a lot faster when the slow request used non blocking code.
 
 ### Test Code
 
@@ -202,27 +202,109 @@ main().catch(console.error)
 4. Open another terminal.
 5. Run `node test2.js`.
 6. Record how long the simple request takes during each test.
-7. Repeat the experiment to see whether the results are consistent.
+7. Repeat the experiment to see if the results are the same/consistent.
+
 
 ### Results
 
-*To be completed after running Experiment 2.*
+After running Experiment 2 three times, I got these results:
 
-| Test | Response Time |
-|---|---|
-| Simple request during blocking operation | TBD |
-| Simple request during non-blocking operation | TBD |
+| Run | Blocking | Non blocking |
+|---|---|---|
+| 1 | 1922.35 ms | 3.08 ms |
+| 2 | 1910.39 ms | 3.06 ms |
+| 3 | 1910.75 ms | 2.28 ms |
+| **Average** | **1914.50 ms** | **2.81 ms** |
+
+The average response time for the simple request was about 1,914 milliseconds when the event loop was blocked, compared to only 2.81 milliseconds when it wasn't.
+
+That means the simple request took about 681 times longer when another request was blocking the event loop.
 
 ### What I Learned
 
-*To be completed after analyzing Experiment 2.*
+I was surprised by how big the difference was. I thought that the blocking request would slow things down, but I didn't realize it would affect another request that wasn't doing anything super complicated.
 
-## 6. Overall Conclusion
+When the event loop was blocked, my simple request took almost two full seconds to finish. But when the other request used non blocking code, the same simple request finished in about three milliseconds.
+
+This made me realize how much one piece of blocking code can affect an entire application. It's like trying to order a pizza online, but your order takes forever because someone else's request is keeping the server busy. I want my virutal JWT Pizza immediately when I order it!
+
+I also noticed that my results were pretty consistent across all three runs. So the difference wasn't just a random slowdown on my PC.
+
+Overall, this experiment helped me understand why keeping the event loop available is super important for Node.js applications, especially if you have multiple users making requests at the same time.
+
+
+## 6. Experiment 3: Measuring Event Loop Delay
+
+### Goal
+
+For the final experiment, I wanted to see if Node.js could actually detect when its event loop was being blocked.
+
+In the first two experiments, we measured how long requests took to finish. This time, we were measuring what was happening inside Node.js itself.
+
+### Hypothesis
+
+I predicted that blocking requests would create much larger event loop delays than non blocking requests.
+
+### Setup
+
+I used Node.js's built-in `monitorEventLoopDelay()` function from the `perf_hooks` module.
+
+I created two new files: `server3.js` and `test3.js`
+
+The server recorded event loop delays while I sent five requests to the blocking and non blocking endpoints.
+
+Then I reset the measurements between tests so I could compare the two approaches.
+
+### Steps to Reproduce
+
+1. Create `server3.js` and add the monitoring server code.
+2. Create `test3.js` and add the test code.
+3. Run `node server3.js` in one terminal.
+4. Run `node test3.js` in another terminal.
+5. Record the total request time and maximum event loop delay.
+6. Repeat the experiment three times.
+7. Compare the blocking and non-blocking measurements.
+
+
+### Results
+
+After running Experiment 3 three times, I got these results:
+
+| Run | Blocking Delay | Non-blocking Delay |
+|---|---|---|
+| 1 | 2008.02 ms | 11.22 ms |
+| 2 | 2008.02 ms | 36.73 ms |
+| 3 | 2006.97 ms | 11.22 ms |
+| **Average** | **2007.67 ms** | **19.72 ms** |
+
+The blocking requests took about 10 seconds total. And the non blocking requests took about 2 seconds.
+
+The average maximum event loop delay was around 2,008 milliseconds for the blocking requests and only 19.72 milliseconds for the non-blocking requests.
+
+That's approximately 102 times more delay when using blocking code. That's like a pretty big number. Especially if you scale that to hundreds of requests. The pizza is gonna be cold when you finally get it...
+
+### What I Learned
+
+This experiment was pretty interesting because I got to see what was actually happening inside Node.js instead of just measuring how long requests took.
+
+When I ran the blocking requests, the event loop experienced delays of about two seconds. But when I used non blocking code, the delays were smaller.
+
+One thing that surprised me was that the blocking requests took about 10 seconds total, but the maximum event loop delay was only around two seconds.
+
+I learned that `monitorEventLoopDelay()` measures delays in the event loop rather than the total time requests take. In my experiment, the results suggest that Node.js was able to run its monitoring timer between some of the blocking requests.
+
+Monitoring really is super useful in DevOps. Just because a server is running doesn't necessarily mean it's performing well.
+
+If an application has blocking code, users could experience major delays without developers immediately realizing what's causing them.
+
+By monitoring event loop delays, we as developers can catch these performance problems and hopefully fix them before users start complaining.
+
+## 7. Overall Conclusion
 
 So far, my experiments have helped me understand why the Node.js event loop is important for server performance.
 
 I learned that even though Node.js can handle multiple requests concurrently, synchronous code can still block the event loop and delay other requests.
 
-Experiment 1 showed a major difference between blocking and non-blocking code. Experiment 2 will help me understand how this affects other users on the same server.
+Experiment 1 showed a pretty big difference between blocking and non blocking code. Experiment 2 will help me understand how this affects other users on the same server.
 
 This research is useful for QA and DevOps because performance testing can reveal problems that might not be noticeable when testing only one request at a time.
