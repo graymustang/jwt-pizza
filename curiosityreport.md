@@ -22,7 +22,7 @@ I learned that `setTimeout()` is non blocking because it schedules a callback to
 
 ## 3. Current State of the Art
 
-In today's day and age, Node.js applications use asynchronous operations to keep servers responsive. Us developers use promises, async/await, and non blocking APIs to handle operations like network requests and database communication. Node.js gives some tools for measuring event loop performance. One example is `monitorEventLoopDelay()`, which helps us figure out when the event loop is having delays. These tools are important for DevOps because they help with testing application performance and seeing problems before they affect users.
+In today's day and age, Node.js applications use asynchronous operations to keep servers responsive. Us developers use promises, async and await, and non blocking APIs to handle operations like network requests and database communication. Node.js gives some tools for measuring event loop performance. One example is `monitorEventLoopDelay()`, which helps us figure out when the event loop is having delays. These tools are important for DevOps because they help with testing application performance and seeing problems before they affect users.
 
 One of my favorite stories comes from my first software development job interview. I was asked, "What is your debugging process?" I gave some generic answer about stepping through the application and finding the bug. Afterward, my dad joked that I should have answered, "I just push to prd and wait for user reports to come in!"
 
