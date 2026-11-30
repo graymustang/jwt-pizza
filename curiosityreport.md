@@ -227,7 +227,7 @@ I predicted that blocking requests would create much larger event loop delays th
 I used Node.js's built-in `monitorEventLoopDelay()` function from the `perf_hooks` module. I created two new files: `server3.js` and `test3.js.
 
 The server recorded event loop delays while I sent five requests to the blocking and non blocking endpoints.Then I reset the measurements between tests so I could compare the two approaches.
-Here is the tests3.js file I created next.
+Here is the test3.js file I created next:
 
 ```javascript
 
