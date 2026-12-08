@@ -32,7 +32,7 @@
 | Severity | 1 (Low) |
 | Description | An unsuccessful login response exposed the `X-Powered-By: Express` header, revealing the backend framework. 
 | Recommended corrections | Disable the Express header using `app.disable('x-powered-by')` after application initialization. |
-| Verification | Header observed during testing; correction and retest pending. |
+| Verification | Header observed during testing |
 
 ### 2. Weak password policy
 
@@ -44,7 +44,7 @@
 | Severity | 2 (Medium) |
 | Description | Registration accepted a single-character password, increasing susceptibility to password guessing. 
 | Recommended corrections | Enforce a server-side minimum password length of 15 characters for password-only authentication, including password changes. |
-| Verification | Weak password acceptance reported by tester; correction and retest pending. |
+| Verification | Weak password acceptance reported by tester|
 
 ### 3. Missing JWT expiration claim
 
@@ -56,7 +56,7 @@
 | Severity | 2 (Medium, provisional) |
 | Description | Burp Decoder showed a JWT issuance claim (`iat`) of `1796690561` but no expiration claim (`exp`). Without a separate lifetime control, a compromised token could remain usable for an extended period. 
 | Recommended corrections | Issue JWTs with a defined lifetime, such as one hour, enforce expiry during verification, and revoke legacy tokens as appropriate. |
-| Verification | Missing claim observed; separate server-side lifetime controls and expiration enforcement have not been verified. |
+| Verification | Missing claim observed |
 
 ### 4. Potential missing login rate limiting
 
@@ -68,7 +68,7 @@
 | Severity | 2 (Medium, provisional) |
 | Description | The tester reported that repeated unsuccessful login requests were not restricted. The number of attempts and configured threshold were not established. 
 | Recommended corrections | Review existing controls and implement login rate limiting with a suitable threshold,like five failed attempts per 15 minutes, and return HTTP 429 when appropriate. |
-| Verification | Suspected finding; source/configuration review and controlled threshold verification pending. |
+| Verification | Suspected finding |
 
 ## Successful and partially verified security checks
 
