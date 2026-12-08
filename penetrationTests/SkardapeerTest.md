@@ -137,6 +137,8 @@
 | Corrections | None indicated for the tested session. |
 | Status | Passed |
 
-## Conclusion
+## Summary of learnings
 
 Jacob's backend was pretty airtight. He had good things like generic login error responses without stack traces, rejection of unauthenticated order requests, and logout session invalidation. Some improvements could be strengthening passwords, defining JWT lifetimes, and adding a login rate limiter. I give him 4.5 out of 5 stars.
+
+It was pretty cool to see what I could do with burp suite. Some of these pen tests could be done by any random person, so it makes sense that we should do the best we can to beef up our security. By pen testing our own sites, we can find vulnerabilities before bad actors do.
